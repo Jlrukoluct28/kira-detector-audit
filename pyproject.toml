@@ -1,0 +1,16 @@
+[project]
+name = "kira-detector-audit"
+version = "0.1.0"
+description = "KIRA detector error discovery: ранжирование ошибочных детекций (Kaggle hackathon)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+extend-exclude = ["notebooks", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]

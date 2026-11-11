@@ -1,0 +1,11 @@
+numpy
+pandas
+scikit-learn
+jupyter
+# dev
+pytest
+ruff
+# по мере надобности (добавляйте в PR вместе с кодом, который их использует):
+# lightgbm
+# torch
+# timm

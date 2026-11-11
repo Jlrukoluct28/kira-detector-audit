@@ -1,0 +1,35 @@
+# данные и картинки: только локально / на Kaggle
+data/*
+!data/README.md
+*.jpg
+*.jpeg
+
+# сабмиты и модели
+submissions/*.csv
+models/
+*.pt
+*.pth
+*.pkl
+*.joblib
+*.npy
+*.npz
+*.parquet
+
+# секреты
+.env
+kaggle.json
+
+# python / jupyter
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# ОС / редакторы
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Установка зависимостей
+        run: pip install numpy pandas scikit-learn pytest ruff
+
+      - name: Линтер и формат
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Тесты (без реальных данных)
+        run: pytest -q
+
+      - name: В git не должно быть данных и больших файлов
+        run: |
+          if git ls-files | grep -Ei '\.(jpe?g)$|^data/.+\.(csv|parquet)$|(^|/)kaggle\.json$|(^|/)\.env$'; then
+            echo "::error::В репозитории лежат данные, картинки или ключи"; exit 1
+          fi
+          big=$(git ls-files -z | xargs -0 -I{} sh -c 'test -f "{}" && [ "$(wc -c < "{}")" -gt 5242880 ] && echo "{}"' || true)
+          if [ -n "$big" ]; then echo "::error::Файлы больше 5 МБ: $big"; exit 1; fi
