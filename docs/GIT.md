@@ -16,6 +16,14 @@ pip install -r requirements.txt
 
 Данные из Kaggle (вкладка Data) положите в `data/`, они в git не попадут.
 
+Включите защиту от случайного пуша в `main` (хук лежит в репо):
+
+```
+git config core.hooksPath .githooks
+```
+
+После этого `git push origin main` будет отклоняться. Лид при необходимости обходит это командой `git push --no-verify`.
+
 ## Каждая новая идея
 
 ```
