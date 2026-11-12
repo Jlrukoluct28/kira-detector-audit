@@ -6,6 +6,7 @@ data/*
 
 # сабмиты и модели
 submissions/*.csv
+sub/*
 models/
 *.pt
 *.pth
