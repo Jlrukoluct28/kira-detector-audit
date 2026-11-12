@@ -29,3 +29,11 @@ SAM с боксом сегментирует то, что внутри рамк�
 Для сравнения, правило «IoU нашего бокса с боксом YOLO11x-pose < 0,5» на той же копии E03 даёт
 0,796 / 0,722 → 0,880 / 0,803 (19 срабатываний, 17 ошибок, оба дня); вместе с правилом SAM 0,880 / 0,863.
 Его стоит проверить в смеси E21 в первую очередь.
+
+## Файлы признаков для смеси (вне Git)
+Два csv в формате `id, mask_area, mask_below_frac, mask_y2, mask_x1, mask_x2` (237 боксов person из train и test):
+`sam21_person_mask_box.csv` (промпт-бокс) и `sam21_person_mask_point.csv` (промпт-точка, у 6 боксов маска пустая).
+Это колонки `area`, `below`, `y2`, `x1`, `x2` из `extract.py` с префиксами `sb_` и `sp_`. Файлы переданы в чат команды.
+
+Для отчёта: SAM 2.1 base, веса `sam2.1_b.pt`,
+https://github.com/ultralytics/assets/releases/download/v8.3.0/sam2.1_b.pt (Ultralytics 8.4.210).

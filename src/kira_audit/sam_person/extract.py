@@ -5,6 +5,7 @@ python -m kira_audit.sam_person.extract --data data --out sam_person_feats.csv
 Два промпта на каждый бокс: сам бокс (префикс ``sb_``) и точка в его центре (``sp_``).
 Признаки: доля маски ниже / выше / вне бокса, сдвиг нижней и верхней границы маски в высотах бокса,
 IoU бокса маски с нашим боксом, заполнение бокса маской.
+Плюс площадь маски и её границы в пикселях (``area``, ``y2``, ``x1``, ``x2``).
 Веса: sam2.1_b.pt, https://github.com/ultralytics/assets/releases/download/v8.3.0/sam2.1_b.pt
 На CPU около 18 с на кадр (117 кадров с person в train + test).
 """
@@ -15,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-NAMES = ["below", "above", "out", "side", "bb_iou", "y2shift", "y1shift", "fill"]
+NAMES = ["below", "above", "out", "side", "bb_iou", "y2shift", "y1shift", "fill", "area", "y2", "x1", "x2"]
 
 
 def mask_features(mask: np.ndarray, box: tuple[float, float, float, float], prefix: str) -> dict:
@@ -46,6 +47,10 @@ def mask_features(mask: np.ndarray, box: tuple[float, float, float, float], pref
         "y2shift": (my2 - by2) / h,
         "y1shift": (my1 - by1) / h,
         "fill": inside / (w * h),
+        "area": area,
+        "y2": my2,
+        "x1": mx1,
+        "x2": mx2,
     }
     return {prefix + k: float(v) for k, v in values.items()}
 
