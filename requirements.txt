@@ -1,6 +1,7 @@
 numpy
 pandas
 scikit-learn
+catboost==1.2.10
 jupyter
 # dev
 pytest
