@@ -15,6 +15,11 @@ models/
 *.npz
 *.parquet
 
+# локальные признаки и результаты v9; не добавлять архивы/кэши в Git
+artifacts/
+*.zip
+submission*.csv
+
 # секреты
 .env
 kaggle.json

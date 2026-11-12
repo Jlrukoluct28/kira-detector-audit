@@ -1,0 +1,10 @@
+# Optional: recomputing visual features. Cached CV/prediction does not need GPU libraries.
+-r requirements.txt
+torch>=2.6
+torchvision>=0.21
+transformers==4.57.3
+ultralytics==8.3.235
+Pillow>=10
+ftfy
+regex
+git+https://github.com/ultralytics/CLIP.git@7ffa84b3bfa40c42ecc1c77147a855e69cb2dd40
