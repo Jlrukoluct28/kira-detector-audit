@@ -20,6 +20,15 @@
 
 Подробности и идеи: [docs/TASK.md](docs/TASK.md), [docs/IDEAS.md](docs/IDEAS.md).
 
+## Финальное решение (Public 0,928)
+
+База Ники (v15) + поза person + поправка на долю ошибок у рук + «имитатор разметчика» для рук.
+Описание, проверка и воспроизведение: [docs/FINAL_SOLUTION.md](docs/FINAL_SOLUTION.md).
+
+```bash
+python scripts/final_submission.py --base sub/submission_v15.csv --out sub/final.csv
+```
+
 ## Быстрый старт
 
 ```bash
