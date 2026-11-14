@@ -1,4 +1,4 @@
-# E24: маска SAM 2.1 для обрезанных person
+# E33: маска SAM 2.1 для обрезанных person
 
 Автор: ryotekii + Claude. Ветка `ryotekii/sam-person-mask`. Статус: done, слабое подтверждение.
 

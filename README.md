@@ -29,6 +29,8 @@
 python scripts/final_submission.py --base sub/submission_v15.csv --out sub/final.csv
 ```
 
+Другие документы: [docs/V9_REPRODUCIBILITY.md](docs/V9_REPRODUCIBILITY.md) (веса и архивы базы Ники), [docs/E21-blend.md](docs/E21-blend.md) (смесь Гоши), [docs/E33-sam-person-mask.md](docs/E33-sam-person-mask.md) (маски SAM).
+
 ## Быстрый старт
 
 ```bash
