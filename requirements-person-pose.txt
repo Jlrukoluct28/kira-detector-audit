@@ -1,0 +1,6 @@
+# Пересчёт признаков позы (scripts не нужны для CV и сборки сабмита из готовых csv)
+-r requirements.txt
+torch>=2.6
+transformers>=4.49
+ultralytics>=8.3
+Pillow>=10
