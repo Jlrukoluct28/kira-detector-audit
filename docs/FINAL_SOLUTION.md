@@ -20,46 +20,55 @@
 
 **Шаг 2.** Разбор OOF v13 показал: из 17 ошибок, которые v13 ставила низко, 14 — геометрия person. Это обрезка сидящего по столу, слишком длинные боксы и ложные person. Pose-модели видят тело целиком: top-down ViTPose дорисовывает ноги под столом. Локально +0,013 на обоих днях (0,937 → 0,950), на Public +0,013.
 
-**Шаг 3.** На тестовых днях доля ошибок другая, чем в train: на Public ≈ 33% против 55%. Модель, обученная на train, расставляет классы между собой «по-тренировочному». Величину сдвига выбрали по трём пробам Public: руки −0,15 / 0 / +0,15 дали 0,8849 / 0,8826 / 0,8363. Максимум параболы через эти точки −0,083, взяли −0,08. Пробы person (−0,15: 0,8671; +0,15: 0,8712) показали, что person стоят на месте. Это единственный шаг, подобранный по Public. Подгоняется одно число по трём точкам, свойство относится к тестовым дням целиком, поэтому должно переноситься на Private.
+**Шаг 3.** На тестовых днях доля ошибок другая, чем в train: на Public ≈ 33% против 55%. Модель, обученная на train, расставляет классы между собой «по-тренировочному». Величину сдвига выбрали по трём пробам Public: руки −0,15 / 0 / +0,15 дали 0,8849 / 0,8826 / 0,8363. Максимум параболы через эти точки −0,083, взяли −0,08. Пробы person (−0,15: 0,8671; +0,15: 0,8712) показали, что person стоят на месте. Сдвиг выбран с использованием Public leaderboard. Эти пробы не дают независимой оценки переноса на Private.
 
 **Шаг 4.** «Имитатор разметчика»: YOLO11m, дообученный на ручных боксах train (84 кадра, 9 классов, чтобы модель различала руку, телефон, чашку и тарелку). Если имитатор не рисует руку на месте нашего бокса или рисует её иначе, бокс, скорее всего, не совпадёт с ручным при IoU ≥ 0,6. Места рук в общей очереди не меняются, меняется только порядок внутри рук.
 
 ## Как проверяли
 
 - **Локально, день на день** (25.10 / 26.10, AP): v13 0,941 / 0,933 → с позой 0,954 / 0,945. Веса позы, выбранные на другом дне, дают то же.
-- **Симулятор Public.** Train пересобирается под тестовые доли ошибок по классам. Доли подобраны по пяти пробам Public, средняя ошибка 0,003. Симулятор воспроизводит уровень Public (0,88–0,89 при фактических 0,886) и подтверждает, что вес геометрии 0,35, веса позы 0,2 / 0,2 и сдвиг рук −0,08 стоят в оптимуме.
+- **Симулятор Public.** Train пересобирается под тестовые доли ошибок по классам. Доли подобраны по пяти пробам Public, средняя ошибка 0,003. После калибровки симулятор даёт 0,88–0,89 при фактическом Public 0,886. Команда использовала его для сравнения параметров.
 - **Имитатор по дням.** Модель на 57 руках (обучена на 26.10) на 25.10 ранжирует руки как наша модель (AP 0,989), и как второе мнение даёт на симуляторе +0,005 с пиком при весе 0,75. Модель на 26 руках (обучена на 25.10) на 26.10 слабая (AP 0,77) и вредит. Полная модель (83 руки) согласуется с нашей моделью на тесте сильнее обеих. Фактический прирост на Public +0,028.
 
 ## Воспроизведение
 
-Все команды запускаются из корня репозитория. `DATA_ROOT` — папка с данными соревнования (CSV и JPG).
+Все команды запускаются из корня репозитория. Используйте те же данные и готовые входы, что и при отправке. Для повторного извлечения признаков понадобятся кадры и веса моделей.
+
+### Сборка из готовых CSV
 
 ```bash
-pip install -r requirements.txt -r requirements-person-pose.txt
-
-# Шаг 2: признаки позы, CPU около 8 минут
-python -m kira_audit.person_pose.extract yolo    --data $DATA_ROOT --out artifacts/person_pose
-python -m kira_audit.person_pose.extract vitpose --data $DATA_ROOT --out artifacts/person_pose
-
-# Шаг 4: имитатор, GPU (Colab T4: около 25 минут на модель full)
-python -m kira_audit.imitator.build_dataset --data $DATA_ROOT --out imitator_pkg
-python -m kira_audit.imitator.train --root imitator_pkg --epochs 80 --folds full
-cp imitator_pkg/imit_full.csv artifacts/imitator/
-
-# Сборка: база + шаги 2–4
-python scripts/final_submission.py --base sub/submission_v15.csv --out sub/final.csv
-python scripts/validate_submission.py sub/final.csv
+python -m pip install -r requirements.txt
+python scripts/final_submission.py --data-root "path/to/competition-data" --base sub/submission_v15.csv --out sub/final.csv
+python scripts/validate_submission.py sub/final.csv --data-root "path/to/competition-data"
 ```
 
-Проверено: из сохранённых входов скрипт пересобирает оба отправленных файла с точностью до 1e-16. Ключ `--check sub/final_v15_pose_hands-8_imit75.csv` делает эту сверку, а `--imitator-weight 0` даёт файл без имитатора (0,900).
+| Вход | Путь по умолчанию или параметр |
+|---|---|
+| Предсказания базовой модели v15 | `--base`, например `sub/submission_v15.csv` |
+| `yolo11x_pose.csv` и `vitpose_*.csv` | `artifacts/person_pose/` или `--pose-dir` |
+| Боксы имитатора `imit_full.csv` | `artifacts/imitator/imit_full.csv` или `--imitator` |
 
-### Входы вне git
+Код полного пайплайна v15 и готовые входы в текущем дереве Git отсутствуют. Чтобы увидеть максимальную разницу по `score` с эталонным сабмитом, добавьте `--check sub/final_v15_pose_hands-8_imit75.csv`. Для варианта без переранжирования рук задайте `--imitator-weight 0` и передайте пути ко всем входным CSV, включая CSV имитатора.
 
-| Что | Где взять | Статус |
-|---|---|---|
-| `submission_v15.csv` (база) | Kaggle → Submissions, отправка Ники | **код v14–v18 нужно добавить в репо (Ника)**. Код v13 есть в `rascar_v13_experiments.zip` |
-| `artifacts/person_pose/*.csv` | `kira_audit.person_pose.extract` | воспроизводится |
-| `artifacts/imitator/imit_full.csv` | `kira_audit.imitator.train`; веса `runs/full/weights/last.pt` (40 МБ) | веса выложить в Release. Переобучение на GPU даёт близкий, но не побайтно тот же результат |
+### Повторное извлечение признаков позы и обучение имитатора
+
+Команды ниже для Bash. В PowerShell задайте переменные как `$env:DATA_ROOT = "path/to/competition-data"` и `$env:PYTHONPATH = "src"`, передавайте `"$env:DATA_ROOT"` в `--data`, создайте каталог через `New-Item -ItemType Directory -Force artifacts/imitator` и копируйте файл через `Copy-Item`.
+
+```bash
+python -m pip install -r requirements-person-pose.txt
+export DATA_ROOT="path/to/competition-data"
+export PYTHONPATH=src
+
+python -m kira_audit.person_pose.extract yolo --data "$DATA_ROOT" --out artifacts/person_pose
+python -m kira_audit.person_pose.extract vitpose --data "$DATA_ROOT" --out artifacts/person_pose
+
+python -m kira_audit.imitator.build_dataset --data "$DATA_ROOT" --out imitator_pkg
+python -m kira_audit.imitator.train --root imitator_pkg --epochs 80 --folds full
+mkdir -p artifacts/imitator
+cp imitator_pkg/imit_full.csv artifacts/imitator/
+```
+
+Обучение имитатора по умолчанию использует GPU 0 и требует `human_boxes_train.csv` и кадров. При переобучении предсказания могут отличаться от сохранённого результата.
 
 ## Внешние модели (публичные веса)
 

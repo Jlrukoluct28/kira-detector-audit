@@ -8,6 +8,8 @@ data/*
 submissions/*.csv
 sub/*
 models/
+/imitator_pkg/
+/runs/
 *.pt
 *.pth
 *.pkl
@@ -23,7 +25,13 @@ submission*.csv
 
 # секреты
 .env
+.env.*
+!.env.example
 kaggle.json
+*.pem
+*.key
+*.p12
+*.pfx
 
 # python / jupyter
 __pycache__/
